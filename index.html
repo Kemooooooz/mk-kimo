@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>كيمو — مساعد MK Travel</title>
+<meta name="description" content="اسأل كيمو، مساعد MK Travel الرقمي: طيران، بواخر جدة–سواكن، فنادق، موافقات أمنية للقاهرة، زيارة عائلية سعودية، تأشيرات وعمرة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#0a1f3c;--navy2:#10294d;--gold:#c9a24b;--gold2:#e8c877;--bg:#f4f1ea;--card:#fff;--ink:#16233a;--muted:#6b7686;--wa:#25d366}
+body{font-family:'Readex Pro',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100dvh;display:flex;flex-direction:column}
+header{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;padding:18px 16px 14px;text-align:center;position:relative;overflow:hidden}
+header::after{content:"✈";position:absolute;left:14px;top:10px;font-size:44px;opacity:.12;transform:rotate(-20deg)}
+.logo{font-size:30px;font-weight:700;letter-spacing:.5px}
+.logo span{color:var(--gold2)}
+.sub{font-size:14px;opacity:.9;margin-top:2px}
+.slogan{margin-top:8px;font-size:15px;font-weight:600;background:linear-gradient(90deg,var(--gold),#fff3d6,var(--gold));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+.online{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:4px 12px;border-radius:999px;font-size:12.5px}
+.dot{width:8px;height:8px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 3px rgba(61,220,132,.25)}
+main{flex:1;width:100%;max-width:720px;margin:0 auto;display:flex;flex-direction:column;padding:14px 12px 10px}
+#chat{flex:1;display:flex;flex-direction:column;gap:10px;padding-bottom:8px}
+.row{display:flex;gap:8px;align-items:flex-end;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.row.me{flex-direction:row-reverse}
+.avatar{flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:var(--navy);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;border:2px solid var(--gold)}
+.bubble{max-width:82%;padding:11px 14px;border-radius:18px;font-size:15px;line-height:1.75;white-space:pre-line;box-shadow:0 1px 3px rgba(10,31,60,.08)}
+.row.bot .bubble{background:var(--card);border-bottom-right-radius:6px}
+.row.me .bubble{background:var(--navy);color:#fff;border-bottom-left-radius:6px}
+.wa-btn{display:inline-block;margin-top:8px;background:var(--wa);color:#fff!important;text-decoration:none;font-weight:700;padding:9px 16px;border-radius:999px;font-size:14px}
+.typing{display:inline-flex;gap:4px;padding:14px 16px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:b 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-4px);opacity:1}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:8px 2px}
+.chip{background:#fff;border:1.5px solid var(--gold);color:var(--navy);border-radius:999px;padding:8px 14px;font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.chip:active{background:var(--gold);color:#fff}
+form{display:flex;gap:8px;padding:10px 0 4px;position:sticky;bottom:0;background:var(--bg)}
+#q{flex:1;border:1.5px solid #d8d2c4;border-radius:999px;padding:13px 18px;font-family:inherit;font-size:15px;background:#fff;outline:none;min-width:0}
+#q:focus{border-color:var(--gold)}
+#send{flex:0 0 50px;width:50px;height:50px;border:none;border-radius:50%;background:var(--navy);color:var(--gold2);font-size:20px;cursor:pointer;transform:scaleX(-1)}
+footer{text-align:center;font-size:12px;color:var(--muted);padding:6px 12px 14px;line-height:1.8}
+footer a{color:var(--navy);font-weight:600;text-decoration:none}
+.float-wa{position:fixed;bottom:84px;left:14px;width:54px;height:54px;border-radius:50%;background:var(--wa);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:5}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">MK <span>Travel</span></div>
+  <div class="sub">خدمات السفر والسياحة</div>
+  <div class="slogan">سفرك مرتب من أول خطوة لحدي ما توصل</div>
+  <div class="online"><span class="dot"></span> كيمو، المساعد الرقمي — متاح الآن</div>
+</header>
+<main>
+  <div id="chat"></div>
+  <div class="chips" id="chips"></div>
+  <form id="form">
+    <input id="q" type="text" placeholder="اكتب سؤالك هنا… مثال: زيارة عائلية مواليد 1990 و2015" autocomplete="off">
+    <button id="send" type="submit" aria-label="إرسال">➤</button>
+  </form>
+</main>
+<footer>
+  الردود إرشادية، والتأكيد النهائي للحجز والسعر عند MK Travel.<br>
+  <a href="https://kemooooooz.github.io/m-kamal-travel/">موقع MK Travel</a> · واتساب <a href="https://wa.me/249925542434" dir="ltr">+249 92 554 2434</a>
+</footer>
+<a class="float-wa" href="https://wa.me/249925542434?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20MK%20Travel%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B3%D8%AA%D9%81%D8%B3%D8%B1" aria-label="واتساب MK Travel">✆</a>
+<script>
+const WA='249925542434';
+const chat=document.getElementById('chat'),chipsEl=document.getElementById('chips'),form=document.getElementById('form'),input=document.getElementById('q');
+const waLink=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
+function add(text,who='bot',waText=null){
+  const row=document.createElement('div');row.className='row '+who;
+  if(who==='bot'){const a=document.createElement('div');a.className='avatar';a.textContent='ك';row.appendChild(a);}
+  const b=document.createElement('div');b.className='bubble';b.textContent=text;
+  if(waText){const br=document.createElement('br');const a=document.createElement('a');a.className='wa-btn';a.href=waLink(waText);a.target='_blank';a.rel='noopener';a.textContent='💬 أكمل في واتساب';b.append(br,a);}
+  row.appendChild(b);chat.appendChild(row);window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+}
+function typingThen(fn){
+  const row=document.createElement('div');row.className='row bot';
+  row.innerHTML='<div class="avatar">ك</div><div class="bubble typing"><i></i><i></i><i></i></div>';
+  chat.appendChild(row);window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+  setTimeout(()=>{row.remove();fn();},650);
+}
+const familyPrice=y=>y>=1976?800:y>=1966?900:y>=1956?1000:1100;
+const CITIES=['القاهرة','الرياض','جدة','الخرطوم','بورتسودان','دبي','الدوحة','الكويت','الدمام','القصيم','أديس أبابا','عنتيبي','نيروبي','كيغالي','المدينة','مكة','اسطنبول','إسطنبول'];
+function findCities(t){
+  const hits=[];
+  for(const c of CITIES){
+    const bare=c.replace(/^ال/,'');
+    const idx=Math.min(...[c,bare,'ل'+bare,'لل'+bare].map(v=>{const i=t.indexOf(v);return i<0?1e9:i;}));
+    if(idx<1e9) hits.push({c,idx});
+  }
+  return hits.sort((a,b)=>a.idx-b.idx).map(h=>h.c);
+}
+
+const PRICE_Q=/بكم|سعر|أسعار|اسعار|تكلفة|كم.*(ريال|جنيه|دولار)|price|cost/i;
+function findDate(t){
+  const m=t.match(/\b(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?\b/)||t.match(/يوم\s*(\d{1,2})/);
+  if(m) return m[0].replace(/^يوم\s*/,'يوم ');
+  const rel=t.match(/بكرة|غداً|غدا|الأسبوع الجاي|الاسبوع الجاي|الشهر الجاي|نهاية الشهر|أول الشهر|اول الشهر/);
+  return rel?rel[0]:'';
+}
+function priceReply(service,factors,ask,wa){
+  return {text:`سعر ${service} ما ثابت، بيختلف حسب ${factors}.\nعشان نديك سعر مؤكد ما رقم مخترع: ${ask}\nأو أكمل في واتساب ونأكد ليك السعر النهائي طوالي.`,wa};
+}
+function answer(raw){
+  const t=raw.trim();
+  const years=[...t.matchAll(/\b(19\d{2}|20[0-2]\d)\b/g)].map(m=>+m[1]);
+  if(/^(سلام|السلام|أهلا|اهلا|مرحب|هاي|صباح|مساء)/.test(t))
+    return {text:'أهلاً بيك في MK Travel 🌍 أنا كيمو، المساعد الرقمي.\nأقدر أساعدك في الطيران، بواخر جدة–سواكن، الفنادق، الموافقات الأمنية للقاهرة، الزيارة العائلية السعودية، التأشيرات والعمرة.\nعايز تسافر وين ومتين؟'};
+  if(/شكرا|مشكور|تسلم/.test(t))
+    return {text:'العفو، في خدمتك دايماً 🌍 لو عايز تحجز أو تأكد أي تفاصيل، اضغط زر واتساب تحت ونكمل معاك طوالي.',wa:'أهلاً MK Travel، عايز أكمل استفساري وأحجز.'};
+  if(/زيارة|عائلية/.test(t)){
+    if(/إجراء|خطوات|بصمة|تساهيل|المطلوب/.test(t))
+      return {text:'إجراءات الزيارة العائلية باختصار:\nالمضيف يقدم الطلب في منصة التأشيرات السعودية ببيانات الزائر زي الجواز بالضبط، ويصدق من الغرفة أو جهة العمل. بعد موافقة الخارجية، الزائر يحجز بصمة تساهيل بورتسودان ويحضر بالجواز الأصلي ساري 6 شهور على الأقل، وصورة الجواز، وصور خلفية بيضاء، ومستند التأشيرة، وإثبات صلة القرابة المصدق. يعمل البصمة ويسلم الجواز ويستلم بعد الإصدار.\nما في وعد بموافقة أو مدة.'};
+    if(!years.length)
+      return {text:'الزيارة العائلية السعودية عبر بورتسودان 🇸🇦\nالسعر حسب سنة ميلاد الزائر، وشامل رسوم التأشيرة وموعد البصمة.\nقول لي سنوات ميلاد المسافرين، مثال: 1990 و2015، وأحسبها ليك طوالي.'};
+    const parts=years.map(familyPrice),total=parts.reduce((a,b)=>a+b,0);
+    return {text:'الزيارة العائلية السعودية عبر بورتسودان (شامل رسوم التأشيرة والبصمة):\n'+parts.map(p=>p.toLocaleString('en')+' ريال').join('\n')+`\nالإجمالي: ${total.toLocaleString('en')} ريال\nدي أسعار الإجراء، وما في وعد بموافقة. عايز نبدأ الإجراءات؟`,
+      wa:`أهلاً MK Travel، عايز أبدأ إجراءات زيارة عائلية سعودية. الإجمالي المحسوب ${total.toLocaleString('en')} ريال.`};
+  }
+  if(/خدمات|بتعملو|بتقدمو|شنو عندكم|عندكم شنو/.test(t))
+    return {text:'خدمات MK Travel 🌍\n✈️ طيران كل الخطوط\n🚢 بواخر جدة–سواكن\n🏨 فنادق عالمية\n🛂 موافقات أمنية القاهرة فقط\n🇸🇦 زيارة عائلية سعودية\n🌏 تأشيرة الهند علاجية ودراسية، وتأشيرات أفريقيا والصين\n🕋 عمرة\n🚗 رخصة دولية\nعايز شنو بالضبط؟'};
+  if(/باخرة|بواخر|سواكن|عبارة/.test(t))
+    return {text:'بواخر جدة–سواكن عندنا 🚢\nسعرها ما ثابت، بيتأكد حسب تاريخ السفر وعدد الركاب ونوع الإقامة في الباخرة، وما بنخترع سعر.\nقول لي تاريخ سفرك وعدد الركاب، أو أكمل في واتساب ونأكد ليك طوالي.',
+      wa:'أهلاً MK Travel، عايز أحجز باخرة جدة–سواكن. تاريخ السفر: … عدد الركاب: …'};
+  if(/موافقة|موافقات|دخول مصر/.test(t))
+    return {text:'الموافقات الأمنية عندنا للقاهرة فقط 🛂\nسعرها ما ثابت، بيأكده فريق MK Travel حسب حالتك ومدة الإجراء، وما في وعد بموافقة.\nأكمل في واتساب ونبدأ معاك مباشرة.',wa:'أهلاً MK Travel، عايز أستفسر عن موافقة أمنية للقاهرة.'};
+  if(/عمرة/.test(t))
+    return {text:'العمرة عندنا 🕋\nسعرها ما ثابت، بيختلف حسب التاريخ وعدد الأفراد ومستوى الفندق وقرب السكن من الحرم، وبيتأكد وقت الحجز.\nقول لي عايز تسافر متين وكم نفر، أو أكمل في واتساب ونجهز ليك العرض.',
+      wa:'أهلاً MK Travel، عايز عرض عمرة. التاريخ: … عدد الأفراد: …'};
+  if(/فندق|فنادق|إقامة/.test(t))
+    return {text:'فنادق عالمية عندنا 🏨\nسعرها ما ثابت، بيختلف حسب المدينة والتاريخ ومستوى الفندق. قول لي المدينة وتاريخ الوصول والمغادرة وعدد النزلاء، ونجهز ليك الخيارات بالسعر المؤكد.',
+      wa:'أهلاً MK Travel، عايز حجز فندق. المدينة: … الوصول: … المغادرة: … النزلاء: …'};
+  if(/هند|إثيوبيا|اثيوبيا|يوغندا|كينيا|رواندا|صين|رخصة دولية/.test(t))
+    return {text:'أيوه، الخدمة دي عندنا في MK Travel 🌍\nسعرها ما ثابت، بيأكده فريقنا حسب حالتك والمتطلبات، وما في وعد بتأشيرة.\nأكمل في واتساب ونبدأ معاك.',wa:'أهلاً MK Travel، عايز أستفسر عن: '+t};
+  if(/تأشيرة|فيزا/.test(t))
+    return {text:'تأشيراتنا 🌍\nزيارة عائلية سعودية (سعرها ثابت حسب سنة الميلاد، قول لي سنوات ميلاد المسافرين وأحسبها)، الهند علاجية ودراسية، أفريقيا (إثيوبيا، يوغندا، كينيا، رواندا) والصين، وأسعار الباقي ما ثابتة وبتتأكد حسب الحالة.\nعايز تأشيرة وين؟'};
+  if(/تذكرة|طيران|رحلة|حجز طيران/.test(t)||findCities(t).length){
+    const found=findCities(t);
+    const date=findDate(t);
+    if(found.length>=2)
+      return {text:`تمام، خطك: ${found[0]} ← ${found[1]}${date?'، التاريخ: '+date:''} ✈️\nسعر التذكرة ما ثابت وبيتغير حسب اليوم والشركة والوزن، فما بنديك رقم مخترع.\n${date?'':'قول لي تاريخ السفر وعدد الركاب، أو '}أكمل في واتساب ونجيب ليك الخيارات بالسعر والوزن والوقت مؤكدة من بحث حي.`,
+        wa:`أهلاً MK Travel، عايز سعر تذكرة ${found[0]} إلى ${found[1]}. التاريخ: ${date||'…'} عدد الركاب: …`};
+    if(found.length===1)
+      return {text:`تمام، ${found[0]} ✈️ مسافر منها ولا ليها؟ وقول لي الطرف التاني وتاريخ السفر وعدد الركاب، ونأكد ليك السعر والوزن والوقت من بحث حي بدون أرقام مخترعة.`,
+        wa:`أهلاً MK Travel، عايز سعر تذكرة تخص ${found[0]}. المسار: … التاريخ: ${date||'…'} عدد الركاب: …`};
+    return {text:'سعر التذكرة ما ثابت ✈️ بيختلف حسب المسار والتاريخ والشركة والوزن.\nقول لي: مسافر من وين لوين؟ ومتين؟ وكم راكب؟\nونأكد ليك السعر والوزن والوقت من بحث حي، أو أكمل في واتساب طوالي.',
+      wa:'أهلاً MK Travel، عايز سعر تذكرة. المسار: … التاريخ: … عدد الركاب: …'};
+  }
+  if(PRICE_Q.test(t))
+    return priceReply('الخدمة دي','نوعها وتاريخها وعدد الأفراد','قول لي الخدمة العايزها بالضبط وتاريخها وعدد الأفراد،',
+      'أهلاً MK Travel، عايز أعرف سعر: '+t);
+  if(/رقم|تواصل|واتساب|اتصال/.test(t))
+    return {text:'تواصل مع MK Travel في واتساب على ‎+249 92 554 2434‎ 💬\nاضغط الزر تحت ونكمل معاك طوالي.',wa:'أهلاً MK Travel، عايز أستفسر.'};
+  return {text:'أهلاً بيك في MK Travel 🌍 أنا كيمو، المساعد الرقمي.\nأقدر أساعدك في الطيران، بواخر جدة–سواكن، الفنادق، الموافقات الأمنية للقاهرة، الزيارة العائلية السعودية، التأشيرات والعمرة.\nاكتب سؤالك، أو اختر من الأزرار تحت.'};
+}
+const CHIPS=['خدماتكم شنو؟','زيارة عائلية','تذكرة طيران','عمرة','بواخر جدة–سواكن','موافقة أمنية للقاهرة','سعر تذكرة القاهرة الرياض'];
+CHIPS.forEach(c=>{const b=document.createElement('button');b.className='chip';b.textContent=c;b.onclick=()=>ask(c);chipsEl.appendChild(b);});
+function ask(text){
+  if(!text.trim())return;
+  add(text,'me');input.value='';
+  typingThen(()=>{const r=answer(text);add(r.text,'bot',r.wa||null);});
+}
+form.addEventListener('submit',e=>{e.preventDefault();ask(input.value);});
+add('أهلاً بيك في MK Travel 🌍\nأنا كيمو، المساعد الرقمي. اسألني عن الطيران، البواخر، الفنادق، الموافقات الأمنية، الزيارة العائلية، التأشيرات أو العمرة، وأجاوبك طوالي.\nللحجز والتأكيد النهائي، زر واتساب جاهز تحت 💬');
+</script>
+</body>
+</html>
