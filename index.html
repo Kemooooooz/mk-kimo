@@ -159,10 +159,26 @@ function answer(raw){
 }
 const CHIPS=['خدماتكم شنو؟','زيارة عائلية','تذكرة طيران','عمرة','بواخر جدة–سواكن','موافقة أمنية للقاهرة','سعر تذكرة القاهرة الرياض'];
 CHIPS.forEach(c=>{const b=document.createElement('button');b.className='chip';b.textContent=c;b.onclick=()=>ask(c);chipsEl.appendChild(b);});
-function ask(text){
+const API='https://mk-kimo-api.mk-travel.workers.dev/chat';
+const history=[];
+async function ask(text){
   if(!text.trim())return;
   add(text,'me');input.value='';
-  typingThen(()=>{const r=answer(text);add(r.text,'bot',r.wa||null);});
+  const row=document.createElement('div');row.className='row bot';
+  row.innerHTML='<div class="avatar">ك</div><div class="bubble typing"><i></i><i></i><i></i></div>';
+  chat.appendChild(row);window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+  try{
+    const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({message:text,history})});
+    if(!res.ok) throw new Error(res.status);
+    const d=await res.json();
+    history.push({role:'user',content:text},{role:'assistant',content:d.reply});
+    row.remove();
+    add(d.reply,'bot','أهلاً MK Travel، كنت بتكلم مع كيمو كون وعايز أكمل: '+text);
+  }catch(e){
+    row.remove();
+    const r=answer(text);add(r.text,'bot',r.wa||null);
+  }
 }
 form.addEventListener('submit',e=>{e.preventDefault();ask(input.value);});
 add('أهلاً بيك في MK Travel 🌍\nأنا كيمو، المساعد الرقمي. اسألني عن الطيران، البواخر، الفنادق، الموافقات الأمنية، الزيارة العائلية، التأشيرات أو العمرة، وأجاوبك طوالي.\nللحجز والتأكيد النهائي، زر واتساب جاهز تحت 💬');
