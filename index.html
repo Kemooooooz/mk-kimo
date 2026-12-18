@@ -175,10 +175,28 @@ async function ask(text){
     history.push({role:'user',content:text},{role:'assistant',content:d.reply});
     row.remove();
     add(d.reply,'bot','أهلاً MK Travel، كنت بتكلم مع كيمو كون وعايز أكمل: '+text);
+    if(d.queue_id) pollQuote(d.queue_id);
   }catch(e){
     row.remove();
     const r=answer(text);add(r.text,'bot',r.wa||null);
   }
+}
+
+const QUOTE_API='https://mk-kimo-api.mk-travel.workers.dev/quote';
+function pollQuote(id){
+  let tries=0;
+  const tick=async()=>{
+    tries++;
+    try{
+      const r=await fetch(QUOTE_API+'?id='+encodeURIComponent(id));
+      if(r.ok){const d=await r.json();
+        if(d.status==='done'&&d.reply){add(d.reply,'bot','أهلاً MK Travel، وصلني السعر المؤكد وعايز أكمل الحجز.');history.push({role:'assistant',content:d.reply});return;}
+      }
+    }catch(e){}
+    if(tries<90) setTimeout(tick,10000);
+    else add('لسه بنأكد ليك السعر الحقيقي. لو مستعجل، أكمل في واتساب تحت ونرد ليك طوالي.','bot','أهلاً MK Travel، منتظر تأكيد سعر التذكرة وعايز أكمل.');
+  };
+  setTimeout(tick,8000);
 }
 form.addEventListener('submit',e=>{e.preventDefault();ask(input.value);});
 add('أهلاً بيك في MK Travel 🌍\nأنا كيمو، المساعد الرقمي. اسألني عن الطيران، البواخر، الفنادق، الموافقات الأمنية، الزيارة العائلية، التأشيرات أو العمرة، وأجاوبك طوالي.\nللحجز والتأكيد النهائي، زر واتساب جاهز تحت 💬');
