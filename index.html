@@ -44,6 +44,8 @@ form{display:flex;gap:8px;padding:10px 0 4px;position:sticky;bottom:0;background
 footer{text-align:center;font-size:12px;color:var(--muted);padding:6px 12px 14px;line-height:1.8}
 footer a{color:var(--navy);font-weight:600;text-decoration:none}
 .float-wa{position:fixed;bottom:84px;left:14px;width:54px;height:54px;border-radius:50%;background:var(--wa);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:5}
+.quote-img{display:block;width:100%;max-width:420px;border-radius:14px;margin-bottom:10px}
+.save-img{display:inline-block;margin-top:8px;margin-inline-end:8px;background:var(--navy);color:var(--gold2)!important;text-decoration:none;font-weight:700;padding:9px 16px;border-radius:999px;font-size:14px;cursor:pointer;border:none;font-family:inherit}
 </style>
 </head>
 <body>
@@ -70,10 +72,77 @@ footer a{color:var(--navy);font-weight:600;text-decoration:none}
 const WA='249925542434';
 const chat=document.getElementById('chat'),chipsEl=document.getElementById('chips'),form=document.getElementById('form'),input=document.getElementById('q');
 const waLink=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
+function parseQuote(text){
+  try{
+    const lines=String(text||'').split('\n').map(s=>s.trim()).filter(Boolean);
+    const opts=[];
+    for(const line of lines){
+      const m=line.match(/^\d+\)\s*(.+)$/); if(!m) continue;
+      const parts=m[1].split(/\s*[—–-]\s*/).map(s=>s.trim()).filter(Boolean);
+      if(parts.length<3) continue;
+      const price=parts.find(p=>/جنيه/.test(p))||'';
+      const times=parts.find(p=>/\d{1,2}:\d{2}/.test(p))||'';
+      const bag=parts.find(p=>/شنط|كابينة|باقة/.test(p))||'';
+      const kind=parts.find(p=>/مباشر|ترانزيت/.test(p))||'';
+      if(!price||!times) continue;
+      opts.push({airline:parts[0],kind,times,bag,price});
+    }
+    if(!opts.length) return null;
+    const header=lines.find(l=>/←|->/.test(l))||lines[0]||'عرض تذكرة';
+    return {header,opts:opts.slice(0,4)};
+  }catch(e){return null;}
+}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function quoteImage(q){
+  const W=1080,pad=56,headH=300,cardH=380,gap=28,footH=190;
+  const H=headH+q.opts.length*(cardH+gap)+footH;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const c=cv.getContext('2d');const F="'Readex Pro',sans-serif";
+  c.fillStyle='#0a1f3c';c.fillRect(0,0,W,H);
+  c.fillStyle='#c9a24b';c.fillRect(0,0,W,14);
+  c.direction='rtl';c.textAlign='center';
+  c.fillStyle='#ffffff';c.font=`700 64px ${F}`;c.fillText('MK Travel',W/2,104);
+  c.fillStyle='#e8c877';c.font=`600 36px ${F}`;c.fillText('خدمات السفر والسياحة',W/2,162);
+  c.fillStyle='#ffffff';c.font=`700 44px ${F}`;
+  const hp=q.header.split('|').map(s=>s.trim());
+  c.fillText((hp[0]||q.header).replace(/←/g,'إلى'),W/2,238);
+  if(hp.length>1){c.fillStyle='#c9d4e6';c.font=`500 34px ${F}`;c.fillText(hp.slice(1).join('  |  '),W/2,292-6);}
+  let y=headH+18;
+  for(const o of q.opts){
+    c.fillStyle='#ffffff';rr(c,pad,y,W-pad*2,cardH,28);c.fill();
+    c.fillStyle='#c9a24b';rr(c,W-pad-18,y,18,cardH,9);c.fill();
+    c.direction='rtl';c.textAlign='right';
+    c.fillStyle='#0a1f3c';c.font=`700 52px ${F}`;c.fillText(o.airline,W-pad-48,y+82);
+    c.fillStyle='#6b7686';c.font=`600 38px ${F}`;c.fillText(o.kind,W-pad-48,y+146);
+    c.fillStyle='#16233a';c.font=`600 40px ${F}`;c.fillText('🧳 '+o.bag,W-pad-48,y+216);
+    c.direction='ltr';c.textAlign='left';
+    c.fillStyle='#0a1f3c';c.font=`700 46px ${F}`;c.fillText(o.times.replace(/←/g,'إلى').replace(/\s+/g,' '),pad+44,y+cardH-42);
+    c.fillStyle='#8a6d1f';c.font=`700 58px ${F}`;
+    c.direction='rtl';c.textAlign='right';c.fillText(o.price,W-pad-48,y+cardH-36);
+    y+=cardH+gap;
+  }
+  c.direction='rtl';c.textAlign='center';
+  c.fillStyle='#e8c877';c.font=`600 34px ${F}`;
+  c.fillText('أسعار مؤكدة من نظام الحجز وقابلة للتغيير قبل إصدار التذكرة',W/2,y+58);
+  c.fillStyle='#ffffff';c.font=`700 40px ${F}`;
+  c.fillText('واتساب: ‎+249 92 554 2434‎',W/2,y+124);
+  return cv.toDataURL('image/png');
+}
 function add(text,who='bot',waText=null){
   const row=document.createElement('div');row.className='row '+who;
   if(who==='bot'){const a=document.createElement('div');a.className='avatar';a.textContent='ك';row.appendChild(a);}
-  const b=document.createElement('div');b.className='bubble';b.textContent=text;
+  const b=document.createElement('div');b.className='bubble';
+  const q=who==='bot'?parseQuote(text):null;
+  if(q){
+    try{
+      const url=quoteImage(q);
+      const img=document.createElement('img');img.className='quote-img';img.src=url;img.alt='صورة عرض التذكرة';
+      b.appendChild(img);
+      const t=document.createElement('div');t.textContent=text;b.appendChild(t);
+      const save=document.createElement('a');save.className='save-img';save.href=url;save.download='mk-travel-quote.png';save.textContent='⬇ حفظ الصورة';
+      b.appendChild(save);
+    }catch(e){b.textContent=text;}
+  }else b.textContent=text;
   if(waText){const br=document.createElement('br');const a=document.createElement('a');a.className='wa-btn';a.href=waLink(waText);a.target='_blank';a.rel='noopener';a.textContent='💬 أكمل في واتساب';b.append(br,a);}
   row.appendChild(b);chat.appendChild(row);window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
 }
