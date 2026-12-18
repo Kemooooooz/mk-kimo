@@ -143,7 +143,7 @@ function add(text,who='bot',waText=null){
       b.appendChild(save);
     }catch(e){b.textContent=text;}
   }else b.textContent=text;
-  if(waText){const br=document.createElement('br');const a=document.createElement('a');a.className='wa-btn';a.href=waLink(waText);a.target='_blank';a.rel='noopener';a.textContent='💬 أكمل في واتساب';b.append(br,a);}
+  // واتساب في الفوتر والزر العائم بس، ما في كل فقاعة
   row.appendChild(b);chat.appendChild(row);window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
 }
 function typingThen(fn){
