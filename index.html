@@ -248,8 +248,9 @@ async function ask(text){
   const row=document.createElement('div');row.className='row bot';
   row.innerHTML='<div class="avatar">ك</div><div class="bubble typing"><i></i><i></i><i></i></div>';
   chat.appendChild(row);window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+  const prog=setTimeout(()=>{try{const b=row.querySelector('.bubble');b.classList.remove('typing');b.textContent='بندور على السعر في نظام الحجز… ممكن ياخد لحد دقيقة ونص ⏳';}catch(_){}} ,9000);
   try{
-    const ac=new AbortController();const to=setTimeout(()=>ac.abort(),25000);
+    const ac=new AbortController();const to=setTimeout(()=>ac.abort(),100000);
     let res;
     try{
       res=await fetch(API,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-kimo-key':KEY},
@@ -258,10 +259,12 @@ async function ask(text){
     if(!res.ok) throw new Error(res.status);
     const d=await res.json();
     history.push({role:'user',content:text},{role:'assistant',content:d.reply});
+    clearTimeout(prog);
     row.remove();
     add(d.reply,'bot','أهلاً MK Travel، كنت بتكلم مع كيمو كون وعايز أكمل: '+text);
     if(d.queue_id) pollQuote(d.queue_id);
   }catch(e){
+    clearTimeout(prog);
     row.remove();
     addFallback(text);
     try{fetch(FAIL_API,{method:'POST',headers:{'Content-Type':'application/json','x-kimo-key':KEY},body:JSON.stringify({message:text})});}catch(_){}
