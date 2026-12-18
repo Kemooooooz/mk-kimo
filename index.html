@@ -254,6 +254,32 @@ async function getTok(){
 }
 const history=[];
 const RESET_API='https://mk-kimo-api.mk-travel.workers.dev/reset';
+const LEAD_API='https://mk-kimo-api.mk-travel.workers.dev/lead';
+function askPhone(leadText){
+  const row=document.createElement('div');row.className='row bot';
+  const a=document.createElement('div');a.className='avatar';a.textContent='ك';row.appendChild(a);
+  const b=document.createElement('div');b.className='bubble';
+  const p=document.createElement('div');p.textContent='عايز كيمو يتواصل معاك بخصوص الطلب ده؟ اكتب رقمك تحت 👇';b.appendChild(p);
+  const wrap=document.createElement('div');wrap.style.cssText='display:flex;gap:8px;margin-top:8px';
+  const inp=document.createElement('input');inp.type='tel';inp.placeholder='01xxxxxxxxx';inp.inputMode='tel';
+  inp.style.cssText='flex:1;padding:10px;border-radius:10px;border:1.5px solid #c9a24b;font-family:inherit;font-size:15px';
+  const go=document.createElement('button');go.type='button';go.textContent='إرسال';
+  go.style.cssText='padding:10px 16px;border:0;border-radius:10px;background:#0a1f3c;color:#fff;font-family:inherit;font-weight:700;cursor:pointer';
+  const skip=document.createElement('button');skip.type='button';skip.textContent='لا شكراً';
+  skip.style.cssText='padding:10px 10px;border:0;border-radius:10px;background:transparent;color:#6b7686;font-family:inherit;cursor:pointer';
+  wrap.appendChild(inp);wrap.appendChild(go);wrap.appendChild(skip);b.appendChild(wrap);
+  row.appendChild(b);chat.appendChild(row);
+  function send(phone){
+    const digits=(phone||'').replace(/[^0-9]/g,'');
+    wrap.remove();
+    const done=document.createElement('div');done.style.cssText='margin-top:6px;font-size:13px;color:#2f7d4f';
+    done.textContent=digits?'تم ✅ كيمو حيتواصل معاك.':'تمام، لو حبيت ابعته في أي وقت.';
+    b.appendChild(done);
+    getTok().then(function(tk){return fetch(LEAD_API,{method:'POST',headers:{'Content-Type':'application/json','x-kimo-token':tk},body:JSON.stringify({phone:digits,message:leadText})});}).catch(function(){});
+  }
+  go.onclick=function(){ var v=inp.value.trim(); if(v.replace(/[^0-9]/g,'').length<6){ inp.style.borderColor='#c0392b'; return; } send(v); };
+  skip.onclick=function(){ send(''); };
+}
 const GREET='أهلاً بيك في MK Travel 🌍\nأنا كيمو، المساعد الرقمي. اسألني عن الطيران، البواخر، الفنادق، الموافقات الأمنية، الزيارة العائلية، التأشيرات أو العمرة، وأجاوبك طوالي.\nللحجز والتأكيد النهائي، زر واتساب جاهز تحت 💬';
 document.getElementById('newChat').onclick=function(){
   if(!confirm('تبدأ محادثة جديدة؟ الرسائل الحالية حتتمسح.')) return;
@@ -285,6 +311,7 @@ async function ask(text){
     clearTimeout(prog);
     row.remove();
     if(d.status==='unavailable'){addUnavailable(text,d.reply);return;}
+    if(d.status==='done'){ askPhone(text); }
     add(d.reply,'bot','أهلاً MK Travel، كنت بتكلم مع كيمو كون وعايز أكمل: '+text);
     if(d.queue_id) pollQuote(d.queue_id);
   }catch(e){
