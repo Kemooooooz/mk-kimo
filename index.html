@@ -124,10 +124,9 @@ function quoteImage(q){
     c.fillStyle='#0a1f3c';c.font=`700 52px ${F}`;c.fillText(o.airline,W-pad-48,y+82);
     c.fillStyle='#6b7686';c.font=`600 38px ${F}`;c.fillText(o.kind,W-pad-48,y+146);
     c.fillStyle='#16233a';c.font=`600 40px ${F}`;c.fillText('🧳 '+o.bag,W-pad-48,y+216);
-    c.direction='ltr';c.textAlign='left';
-    c.fillStyle='#0a1f3c';c.font=`700 46px ${F}`;c.fillText(o.times.replace(/←/g,'إلى').replace(/\s+/g,' '),pad+44,y+cardH-42);
-    c.fillStyle='#8a6d1f';c.font=`700 58px ${F}`;
-    c.direction='rtl';c.textAlign='right';c.fillText(o.price,W-pad-48,y+cardH-36);
+    c.direction='rtl';c.textAlign='right';
+    c.fillStyle='#0a1f3c';c.font=`700 44px ${F}`;c.fillText(o.times.replace(/←/g,'إلى').replace(/\s+/g,' '),W-pad-48,y+286);
+    c.fillStyle='#8a6d1f';c.font=`700 58px ${F}`;c.fillText(o.price,W-pad-48,y+352);
     y+=cardH+gap;
   }
   c.direction='rtl';c.textAlign='center';
@@ -238,16 +237,24 @@ function answer(raw){
 const CHIPS=['خدماتكم شنو؟','زيارة عائلية','تذكرة طيران','عمرة','بواخر جدة–سواكن','موافقة أمنية للقاهرة','سعر تذكرة القاهرة الرياض'];
 CHIPS.forEach(c=>{const b=document.createElement('button');b.className='chip';b.textContent=c;b.onclick=()=>ask(c);chipsEl.appendChild(b);});
 const API='https://mk-kimo-api.mk-travel.workers.dev/chat';
+const FAIL_API='https://mk-kimo-api.mk-travel.workers.dev/fail';
+const KEY='MK-KIMO-KEY-7f3a91c4d2b84e60';
 const history=[];
+let lastAsk='';
 async function ask(text){
   if(!text.trim())return;
+  lastAsk=text;
   add(text,'me');input.value='';input.focus();
   const row=document.createElement('div');row.className='row bot';
   row.innerHTML='<div class="avatar">ك</div><div class="bubble typing"><i></i><i></i><i></i></div>';
   chat.appendChild(row);window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
   try{
-    const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({message:text,history})});
+    const ac=new AbortController();const to=setTimeout(()=>ac.abort(),25000);
+    let res;
+    try{
+      res=await fetch(API,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-kimo-key':KEY},
+        body:JSON.stringify({message:text,history})});
+    }finally{clearTimeout(to);}
     if(!res.ok) throw new Error(res.status);
     const d=await res.json();
     history.push({role:'user',content:text},{role:'assistant',content:d.reply});
@@ -256,11 +263,34 @@ async function ask(text){
     if(d.queue_id) pollQuote(d.queue_id);
   }catch(e){
     row.remove();
-    const r=answer(text);add(r.text,'bot',r.wa||null);
+    addFallback(text);
+    try{fetch(FAIL_API,{method:'POST',headers:{'Content-Type':'application/json','x-kimo-key':KEY},body:JSON.stringify({message:text})});}catch(_){}
   }
 }
 
 const QUOTE_API='https://mk-kimo-api.mk-travel.workers.dev/quote';
+function addFallback(text){
+  const row=document.createElement('div');row.className='row bot';
+  const a=document.createElement('div');a.className='avatar';a.textContent='ك';row.appendChild(a);
+  const b=document.createElement('div');b.className='bubble';
+  b.textContent='معلش، ما قدرناش نجيب الرد من النظام دلوقتي 🙏\nطلبك ما ضاع — اضغط واتساب تحت وكمّل مع كيمو مباشرة، وبنرد عليك فوراً.';
+  const link=document.createElement('a');link.className='wa-btn';
+  link.href=waLink('أهلاً MK Travel، كنت بتكلم مع كيمو وعايز أكمل: '+text);
+  link.textContent='💬 كمّل في واتساب';
+  b.appendChild(document.createElement('br'));b.appendChild(link);
+  row.appendChild(b);chat.appendChild(row);window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+}
+function addUnavailable(text){
+  const row=document.createElement('div');row.className='row bot';
+  const a=document.createElement('div');a.className='avatar';a.textContent='ك';row.appendChild(a);
+  const b=document.createElement('div');b.className='bubble';
+  b.textContent='ما قدرناش نأكد السعر من نظام الحجز دلوقتي 🙏\nطلبك محفوظ عند كيمو — اضغط واتساب تحت ويأكد ليك السعر والوقت والوزن مباشرة.';
+  const link=document.createElement('a');link.className='wa-btn';
+  link.href=waLink('أهلاً MK Travel، عايز أتأكد من سعر التذكرة: '+text);
+  link.textContent='💬 كمّل في واتساب';
+  b.appendChild(document.createElement('br'));b.appendChild(link);
+  row.appendChild(b);chat.appendChild(row);window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+}
 function pollQuote(id){
   let tries=0;
   const tick=async()=>{
@@ -269,6 +299,7 @@ function pollQuote(id){
       const r=await fetch(QUOTE_API+'?id='+encodeURIComponent(id));
       if(r.ok){const d=await r.json();
         if(d.status==='done'&&d.reply){add(d.reply,'bot','أهلاً MK Travel، وصلني السعر المؤكد وعايز أكمل الحجز.');history.push({role:'assistant',content:d.reply});return;}
+        if(d.status==='unavailable'){addUnavailable(lastAsk);return;}
       }
     }catch(e){}
     if(tries<90) setTimeout(tick,10000);
