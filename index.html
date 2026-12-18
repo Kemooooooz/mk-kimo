@@ -261,6 +261,7 @@ async function ask(text){
     history.push({role:'user',content:text},{role:'assistant',content:d.reply});
     clearTimeout(prog);
     row.remove();
+    if(d.status==='unavailable'){addUnavailable(text,d.reply);return;}
     add(d.reply,'bot','أهلاً MK Travel، كنت بتكلم مع كيمو كون وعايز أكمل: '+text);
     if(d.queue_id) pollQuote(d.queue_id);
   }catch(e){
@@ -283,11 +284,11 @@ function addFallback(text){
   b.appendChild(document.createElement('br'));b.appendChild(link);
   row.appendChild(b);chat.appendChild(row);window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
 }
-function addUnavailable(text){
+function addUnavailable(text,msg){
   const row=document.createElement('div');row.className='row bot';
   const a=document.createElement('div');a.className='avatar';a.textContent='ك';row.appendChild(a);
   const b=document.createElement('div');b.className='bubble';
-  b.textContent='ما قدرناش نأكد السعر من نظام الحجز دلوقتي 🙏\nطلبك محفوظ عند كيمو — اضغط واتساب تحت ويأكد ليك السعر والوقت والوزن مباشرة.';
+  b.textContent=msg||'ما قدرناش نأكد السعر من نظام الحجز دلوقتي 🙏\nطلبك محفوظ عند كيمو — اضغط واتساب تحت ويأكد ليك السعر والوقت والوزن مباشرة.';
   const link=document.createElement('a');link.className='wa-btn';
   link.href=waLink('أهلاً MK Travel، عايز أتأكد من سعر التذكرة: '+text);
   link.textContent='💬 كمّل في واتساب';
