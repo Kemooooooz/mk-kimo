@@ -314,5 +314,38 @@ function pollQuote(id){
 form.addEventListener('submit',e=>{e.preventDefault();ask(input.value);});
 add('أهلاً بيك في MK Travel 🌍\nأنا كيمو، المساعد الرقمي. اسألني عن الطيران، البواخر، الفنادق، الموافقات الأمنية، الزيارة العائلية، التأشيرات أو العمرة، وأجاوبك طوالي.\nللحجز والتأكيد النهائي، زر واتساب جاهز تحت 💬');
 </script>
+
+<div id="adminBox" style="display:none;position:fixed;inset:0;background:#0a1f3c;color:#fff;z-index:9999;padding:24px;overflow:auto;font-family:'Readex Pro',sans-serif">
+  <h2 style="margin:0 0 6px">NDC session — admin only</h2>
+  <p style="opacity:.8;font-size:14px;margin:0 0 16px">واحد فقط: بيانات الدخول مرة واحدة، وبعدها الكود لما يطلبه.</p>
+  <div style="display:grid;gap:10px;max-width:420px">
+    <input id="adAgency" placeholder="Agency code" style="padding:12px;border-radius:10px;border:0;font-size:16px">
+    <input id="adEmail" placeholder="Email" style="padding:12px;border-radius:10px;border:0;font-size:16px">
+    <input id="adPass" type="password" placeholder="Password (first time only)" style="padding:12px;border-radius:10px;border:0;font-size:16px">
+    <input id="adCode" inputmode="numeric" placeholder="4-digit code" style="padding:12px;border-radius:10px;border:0;font-size:16px">
+    <button id="adGo" style="padding:14px;border-radius:10px;border:0;background:#c9a24b;color:#0a1f3c;font-weight:700;font-size:16px">حفظ / دخول</button>
+    <pre id="adOut" style="white-space:pre-wrap;font-size:13px;opacity:.9"></pre>
+  </div>
+</div>
+<script>
+(function(){
+  var m=location.search.match(/[?&]admin=([^&]+)/);
+  if(!m) return;
+  var token=decodeURIComponent(m[1]);
+  document.getElementById('adminBox').style.display='block';
+  document.getElementById('adGo').onclick=async function(){
+    var out=document.getElementById('adOut'); out.textContent='…';
+    try{
+      var r=await fetch('https://mk-kimo-api.mk-travel.workers.dev/admin/otp',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({token:token,
+          agencyCode:document.getElementById('adAgency').value.trim(),
+          email:document.getElementById('adEmail').value.trim(),
+          password:document.getElementById('adPass').value,
+          code:document.getElementById('adCode').value.replace(/\D/g,'')})});
+      out.textContent=r.status+' '+await r.text();
+    }catch(e){ out.textContent='error: '+e.message; }
+  };
+})();
+</script>
 </body>
 </html>
