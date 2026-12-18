@@ -65,6 +65,9 @@ footer a{color:var(--navy);font-weight:600;text-decoration:none}
 </main>
 <div class="reply-bar">
   <div class="reply-inner">
+    <div style="display:flex;justify-content:center;margin:8px 0 2px">
+      <button id="newChat" style="background:#fff;border:1.5px solid #c9a24b;color:#0a1f3c;border-radius:999px;padding:7px 16px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer">🔄 محادثة جديدة</button>
+    </div>
     <div class="chips" id="chips"></div>
     <form id="form">
       <input id="q" type="text" placeholder="اكتب ردك هنا…" autocomplete="off" enterkeyhint="send" aria-label="اكتب ردك هنا">
@@ -250,6 +253,15 @@ async function getTok(){
   return _tok;
 }
 const history=[];
+const RESET_API='https://mk-kimo-api.mk-travel.workers.dev/reset';
+const GREET='أهلاً بيك في MK Travel 🌍\nأنا كيمو، المساعد الرقمي. اسألني عن الطيران، البواخر، الفنادق، الموافقات الأمنية، الزيارة العائلية، التأشيرات أو العمرة، وأجاوبك طوالي.\nللحجز والتأكيد النهائي، زر واتساب جاهز تحت 💬';
+document.getElementById('newChat').onclick=function(){
+  if(!confirm('تبدأ محادثة جديدة؟ الرسائل الحالية حتتمسح.')) return;
+  chat.innerHTML=''; history.length=0;
+  add(GREET);
+  getTok().then(function(tk){return fetch(RESET_API,{method:'POST',headers:{'Content-Type':'application/json','x-kimo-token':tk},body:'{}'});}).catch(function(){});
+  input.focus();
+};
 let lastAsk='';
 async function ask(text){
   if(!text.trim())return;
