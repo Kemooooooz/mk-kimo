@@ -36,7 +36,7 @@ main{flex:1;width:100%;max-width:720px;margin:0 auto;display:flex;flex-direction
 @keyframes b{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-4px);opacity:1}}
 .reply-bar{position:fixed;bottom:0;left:0;right:0;z-index:20;background:rgba(244,241,234,.97);border-top:2px solid var(--gold);box-shadow:0 -4px 18px rgba(10,31,60,.14);padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
 .reply-inner{max-width:720px;margin:0 auto}
-.chips{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;overflow:visible;padding:2px 2px 8px;justify-content:center}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto}
 .chip{background:#fff;border:1.5px solid var(--gold);color:var(--navy);border-radius:999px;padding:8px 14px;font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
@@ -240,7 +240,15 @@ const CHIPS=['خدماتكم شنو؟','زيارة عائلية','تذكرة ط�
 CHIPS.forEach(c=>{const b=document.createElement('button');b.className='chip';b.textContent=c;b.onclick=()=>ask(c);chipsEl.appendChild(b);});
 const API='https://mk-kimo-api.mk-travel.workers.dev/chat';
 const FAIL_API='https://mk-kimo-api.mk-travel.workers.dev/fail';
-const KEY='MK-KIMO-KEY-7f3a91c4d2b84e60';
+const TOKEN_API='https://mk-kimo-api.mk-travel.workers.dev/token';
+let _tok=null,_tokExp=0;
+async function getTok(){
+  if(_tok&&Date.now()<_tokExp-60000) return _tok;
+  const r=await fetch(TOKEN_API,{cache:'no-store'});
+  const j=await r.json();
+  _tok=j.token; _tokExp=Date.now()+((j&&j.ttl_ms)||900000);
+  return _tok;
+}
 const history=[];
 let lastAsk='';
 async function ask(text){
@@ -255,7 +263,8 @@ async function ask(text){
     const ac=new AbortController();const to=setTimeout(()=>ac.abort(),100000);
     let res;
     try{
-      res=await fetch(API,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-kimo-key':KEY},
+      const tk=await getTok();
+      res=await fetch(API,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-kimo-token':tk},
         body:JSON.stringify({message:text,history})});
     }finally{clearTimeout(to);}
     if(!res.ok) throw new Error(res.status);
@@ -270,7 +279,7 @@ async function ask(text){
     clearTimeout(prog);
     row.remove();
     addFallback(text);
-    try{fetch(FAIL_API,{method:'POST',headers:{'Content-Type':'application/json','x-kimo-key':KEY},body:JSON.stringify({message:text})});}catch(_){}
+    try{getTok().then(function(tk){return fetch(FAIL_API,{method:'POST',headers:{'Content-Type':'application/json','x-kimo-token':tk},body:JSON.stringify({message:text})});}).catch(function(){});}catch(_){}
   }
 }
 
