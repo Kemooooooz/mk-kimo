@@ -315,8 +315,8 @@ async function ask(text){
     clearTimeout(prog);
     row.remove();
     if(d.status==='unavailable'){addUnavailable(text,d.reply);askPhone(text);return;}
-    if(d.status==='done'){ askPhone(text); }
     add(d.reply,'bot','أهلاً MK Travel، كنت بتكلم مع كيمو كون وعايز أكمل: '+text);
+    if(d.status==='done'){ setTimeout(function(){askPhone(text);},30); }
     if(d.queue_id) pollQuote(d.queue_id);
   }catch(e){
     clearTimeout(prog);
