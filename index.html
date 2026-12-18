@@ -159,7 +159,7 @@ function answer(raw){
 }
 const CHIPS=['خدماتكم شنو؟','زيارة عائلية','تذكرة طيران','عمرة','بواخر جدة–سواكن','موافقة أمنية للقاهرة','سعر تذكرة القاهرة الرياض'];
 CHIPS.forEach(c=>{const b=document.createElement('button');b.className='chip';b.textContent=c;b.onclick=()=>ask(c);chipsEl.appendChild(b);});
-const API='https://mk-kimo-lead.mk-travel.workers.dev/chat';
+const API='https://mk-kimo-api.mk-travel.workers.dev/chat';
 const history=[];
 async function ask(text){
   if(!text.trim())return;
