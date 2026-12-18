@@ -259,7 +259,11 @@ function askPhone(leadText){
   const row=document.createElement('div');row.className='row bot';
   const a=document.createElement('div');a.className='avatar';a.textContent='ك';row.appendChild(a);
   const b=document.createElement('div');b.className='bubble';
-  const p=document.createElement('div');p.textContent='عايز كيمو يتواصل معاك بخصوص الطلب ده؟ اكتب رقمك تحت 👇';b.appendChild(p);
+  const wa=document.createElement('a');wa.className='wa-btn';
+  wa.href=waLink('أهلاً MK Travel، عايز أتأكد من الطلب: '+(leadText||''));
+  wa.textContent='💬 كلّم كيمو على واتساب';
+  b.appendChild(wa);
+  const p=document.createElement('div');p.style.marginTop='10px';p.textContent='عايز كيمو يتواصل معاك بخصوص الطلب ده؟ اكتب رقمك تحت 👇';b.appendChild(p);
   const wrap=document.createElement('div');wrap.style.cssText='display:flex;gap:8px;margin-top:8px';
   const inp=document.createElement('input');inp.type='tel';inp.placeholder='01xxxxxxxxx';inp.inputMode='tel';
   inp.style.cssText='flex:1;padding:10px;border-radius:10px;border:1.5px solid #c9a24b;font-family:inherit;font-size:15px';
