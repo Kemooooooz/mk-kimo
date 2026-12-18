@@ -314,7 +314,7 @@ async function ask(text){
     history.push({role:'user',content:text},{role:'assistant',content:d.reply});
     clearTimeout(prog);
     row.remove();
-    if(d.status==='unavailable'){addUnavailable(text,d.reply);return;}
+    if(d.status==='unavailable'){addUnavailable(text,d.reply);askPhone(text);return;}
     if(d.status==='done'){ askPhone(text); }
     add(d.reply,'bot','أهلاً MK Travel، كنت بتكلم مع كيمو كون وعايز أكمل: '+text);
     if(d.queue_id) pollQuote(d.queue_id);
