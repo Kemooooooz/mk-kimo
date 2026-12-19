@@ -264,6 +264,9 @@ function askPhone(leadText){
   wa.textContent='💬 كلّم كيمو على واتساب';
   b.appendChild(wa);
   const p=document.createElement('div');p.style.marginTop='10px';p.textContent='عايز كيمو يتواصل معاك بخصوص الطلب ده؟ اكتب رقمك تحت 👇';b.appendChild(p);
+  const why=document.createElement('div');why.style.cssText='font-size:12px;color:#6b7686;margin-top:4px';
+  why.textContent='بنستخدم رقمك بس عشان كيمو يكلمك على واتساب بخصوص الطلب ده.';
+  b.appendChild(why);
   const wrap=document.createElement('div');wrap.style.cssText='display:flex;gap:8px;margin-top:8px';
   const inp=document.createElement('input');inp.type='tel';inp.placeholder='01xxxxxxxxx';inp.inputMode='tel';
   inp.style.cssText='flex:1;padding:10px;border-radius:10px;border:1.5px solid #c9a24b;font-family:inherit;font-size:15px';
